@@ -13,7 +13,7 @@ from typing import Iterator
 # These integer constants can be added when calculating the coordinates of the user's vertex in the reduced lattice to retrieve the extreme coordinates in each dimension.
 # In other words, the variables of the linear combinations can be bounded to find all the solutions without resorting to matrix calculations or floating-point numbers at runtime.
 
-# In the two-dimension case, the linear combinations are reduced modulo one of the two variables, eliminating the need to bound the variable used as the modulus.
+# In the two-dimension case, the linear combinations are reduced modulo one of the two coefficients, eliminating the need to bound the variable associated to the modulus.
 # Furthermore, by knowing the strict upper bound of the unknowns (2^16 in our case) and choosing the best available modulus, this approach performs fewer iterations on average
 # than if we had directly calculated the linear combinations.
 # To compute the shortest basis roughly orthogonal in 2D, we can use Lagrange's algorithm: https://cryptohack.gitbook.io/cryptobook/lattices/lll-reduction/gaussian-reduction

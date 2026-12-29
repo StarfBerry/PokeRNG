@@ -67,35 +67,33 @@ def xorshift128_bdsp_blinks(state128: int, intervals: Sequence[int]) -> int:
         bits |= b << (4 * i)
     return bits
 
-def get_fmt(bit_size: int, chunk_bits: int) -> Callable[[int], str]:
-    b = chunk_bits
+def get_fmt(bit_size: int, chunk_bit_size: int) -> Callable[[int], str]:
+    b = chunk_bit_size
     h = (b + 3) >> 2
-    if bit_size == chunk_bits:
+    if bit_size == b:
         return lambda n: f"0x{n:0{h}x}"
     m = (1 << b) - 1
     s = (bit_size + b - 1) // b
     return lambda n: "({})".format(", ".join(f"0x{(n >> (b * i)) & m:0{h}x}" for i in range(s)))
 
-def print_gf2mat_in_hex(mat: Matrix, axis: int, per_line: int, chunk_bits: int | None = None):
-    if axis == 0:
-        # rows
+def print_gf2mat_in_hex(mat: Matrix, by_row: bool, per_line: int, chunk_bit_size: int | None = None):
+    if by_row:
         get_axis = lambda i: mat[i]
-        axis_length = mat.shape[0]
+        axis_length, bit_size = mat.shape
     else:
-        # columns
+        # by column
         get_axis = lambda i: mat[:, i]
-        axis_length = mat.shape[1]
+        bit_size, axis_length = mat.shape
 
-    bit_size = mat.shape[(axis & 1) ^ 1]
-    fmt = get_fmt(bit_size, chunk_bits or bit_size)
+    fmt = get_fmt(bit_size, chunk_bit_size or bit_size)
 
     for i in range(axis_length):
         a = gf2vec_to_int(get_axis(i))
         print(fmt(a), end = "\n" if i == axis_length - 1 else ", " if (i + 1) % per_line else ",\n")
 
-def print_jump_table_in_hex(charpoly: int, size: int, per_line: int, chunk_bits: int | None = None):
+def print_jump_table_in_hex(charpoly: int, size: int, per_line: int, chunk_bit_size: int | None = None):
     bit_size = charpoly.bit_length() - 1
-    fmt = get_fmt(bit_size, chunk_bits or bit_size)
+    fmt = get_fmt(bit_size, chunk_bit_size or bit_size)
 
     for i in range(min(size, bit_size)):
         f = gf2x_pow_mod(2, 1 << i, charpoly)
@@ -161,10 +159,10 @@ if __name__ == "__main__":
     A = gf2mat_pow(T, 124)
     A = np.delete(A, 31, 1) # delete the 31st column to make the product between A and B^-1 consistent
     P = (A @ gf2mat_inverse(B)) & 1
-    print_gf2mat_in_hex(P, 1, 2, 32)
+    print_gf2mat_in_hex(P, False, 2, 32)
     '''
 
     B = gf2mat_from_func(xoroshiro128plus_128_lsb_sequence, 128, 128)
     T = gf2mat_from_func(xoroshiro128plus_next, 128, 128)
     P = (gf2mat_pow(T, 128) @ gf2mat_inverse(B)) & 1
-    print_gf2mat_in_hex(P, 1, 2, 64)
+    print_gf2mat_in_hex(P, False, 2, 64)
